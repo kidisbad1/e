@@ -411,37 +411,64 @@
     return Promise.race([request, timeout]);
   }
 
-  /* Visit log: one message per page view, sent when the visitor leaves. */
+  /* Visit log: one Discord message per page view, posted at once, then updated with time on site. */
   var visitStart = Date.now();
-  var visitSent = false;
+  var visitMessage = null;
+  var lastUpdate = 0;
+  var finalSent = false;
 
-  function sendVisit() {
-    if (visitSent) { return; }
-    visitSent = true;
-
+  function timeText() {
     var seconds = Math.max(1, Math.round((Date.now() - visitStart) / 1000));
-    var time = seconds < 60 ? seconds + ' seconds' : Math.floor(seconds / 60) + ' min ' + (seconds % 60) + ' s';
-
-    var payload = {
-      username: 'Site visits',
-      allowed_mentions: { parse: [] },
-      content: 'Someone visited the site. They stayed for ' + time + '.'
-    };
-
-    try {
-      fetch(WEBHOOK_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-        keepalive: true
-      }).catch(function () { /* the page closes anyway */ });
-    } catch (err) { /* keep the page usable */ }
+    return seconds < 60 ? seconds + ' seconds' : Math.floor(seconds / 60) + ' min ' + (seconds % 60) + ' s';
   }
 
-  window.addEventListener('pagehide', sendVisit);
+  function visitContent(final) {
+    return final
+      ? 'Someone visited the site. They stayed for ' + timeText() + '.'
+      : 'Someone visited the site. Still on the page after ' + timeText() + '.';
+  }
+
+  try {
+    visitMessage = fetch(WEBHOOK_URL + '?wait=true', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username: 'Site visits', allowed_mentions: { parse: [] }, content: 'Someone visited the site.' })
+    }).then(function (response) { return response.ok ? response.json() : null; })
+      .then(function (message) { return message && message.id ? message.id : null; })
+      .catch(function () { return null; });
+  } catch (err) { visitMessage = null; }
+
+  function updateVisit(final) {
+    if (!visitMessage || finalSent) { return; }
+    var now = Date.now();
+    if (!final && now - lastUpdate < 10000) { return; }
+    lastUpdate = now;
+    if (final) { finalSent = true; }
+
+    visitMessage.then(function (id) {
+      var url = id ? WEBHOOK_URL + '/messages/' + id : WEBHOOK_URL;
+      var body = JSON.stringify({ username: 'Site visits', allowed_mentions: { parse: [] }, content: visitContent(final) });
+      try {
+        fetch(url, {
+          method: id ? 'PATCH' : 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: body,
+          keepalive: true
+        }).catch(function () { /* the page closes anyway */ });
+      } catch (err) { /* keep the page usable */ }
+    });
+  }
+
+  window.addEventListener('pagehide', function () { updateVisit(true); });
+  window.addEventListener('beforeunload', function () { updateVisit(true); });
   document.addEventListener('visibilitychange', function () {
-    if (document.visibilityState === 'hidden') { sendVisit(); }
+    updateVisit(document.visibilityState === 'hidden');
   });
+
+  /* Safety net: refresh the time on the same message while the page stays open. */
+  setInterval(function () {
+    if (document.visibilityState === 'visible') { updateVisit(false); }
+  }, 60000);
 
   form.addEventListener('submit', async function (e) {
     e.preventDefault();
