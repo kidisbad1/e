@@ -1,0 +1,13 @@
+{
+  "name": "e-bike-warranty-support",
+  "version": "1.0.0",
+  "description": "E-bike warranty support application",
+  "private": true,
+  "scripts": {
+    "dev": "npx serve .",
+    "build": "echo 'No build step required for static HTML'"
+  },
+  "dependencies": {
+    "@vercel/analytics": "^2.0.1"
+  }
+}
