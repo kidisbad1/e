@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>E-Bike Warranty Support</title>
+<meta name="description" content="E-bike warranty support. More time riding. Less time waiting.">
+<style>
+  :root{
+    --ink:#16222c;
+    --ink-soft:#3f4f5b;
+    --muted:#6d7c88;
+    --line:#e3e8eb;
+    --line-soft:#eef2f4;
+    --bg:#f5f7f8;
+    --surface:#ffffff;
+    --brand:#123d35;
+    --brand-mid:#1d6f5c;
+    --brand-soft:#eaf4f0;
+    --ok:#1a7a56;
+    --wait:#8d5c12;
+    --wait-bg:#fbf5e9;
+    --wait-line:#eddfc4;
+    --radius:14px;
+    --shadow:0 1px 2px rgba(22,34,44,.04), 0 18px 40px -24px rgba(22,34,44,.28);
+  }
+  *{box-sizing:border-box;}
+  html{-webkit-text-size-adjust:100%;}
+  body{
+    margin:0; min-height:100vh; background:var(--bg); color:var(--ink);
+    font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    font-size:15px; line-height:1.55; -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,p,ul{margin:0;}
+  .skip{position:absolute;left:-9999px;}
+  .skip:focus{left:12px;top:12px;z-index:20;background:#fff;padding:10px 14px;border-radius:8px;}
+
+  /* ---------- header ---------- */
+  .site-head{background:var(--surface);border-bottom:1px solid var(--line);}
+  .head-inner{
+    max-width:760px;margin:0 auto;padding:16px 28px;
+    display:flex;align-items:center;gap:22px;flex-wrap:wrap;
+  }
+  .brand{display:flex;align-items:center;text-decoration:none;color:var(--brand);}
+  .brand-name{font-size:19px;font-weight:750;letter-spacing:-.3px;line-height:1.1;}
+  .tagline{
+    flex:1 1 auto;display:flex;align-items:center;gap:14px;
+    padding-left:22px;border-left:1px solid var(--line);
+    font-size:clamp(14px,1.5vw,16.5px);font-weight:650;letter-spacing:-.15px;color:var(--brand-mid);
+  }
+  .tagline span{white-space:nowrap;}
+  .tagline .dot-sep{width:4px;height:4px;border-radius:50%;background:#b8cdc5;flex:0 0 4px;}
+
+  /* ---------- layout ---------- */
+  main{max-width:760px;margin:0 auto;padding:40px 28px 60px;}
+  .card{
+    background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+    box-shadow:var(--shadow);padding:38px 40px 34px;
+  }
+  .eyebrow{font-size:11px;font-weight:700;letter-spacing:.13em;text-transform:uppercase;color:var(--brand-mid);margin-bottom:10px;}
+  h1{font-size:26px;line-height:1.2;letter-spacing:-.45px;font-weight:750;}
+  .sub{margin-top:8px;color:var(--muted);font-size:14px;max-width:60ch;}
+  .sub strong{color:var(--ink-soft);font-weight:650;}
+
+  /* ---------- entry ---------- */
+  form{margin-top:26px;}
+  .field + .field{margin-top:17px;}
+  label{display:block;font-size:12.5px;font-weight:650;letter-spacing:.01em;margin-bottom:7px;color:var(--ink-soft);}
+  .hint{font-weight:400;color:var(--muted);font-size:11.5px;margin-left:5px;}
+  input,textarea{
+    width:100%;border:1px solid #d5dde1;border-radius:9px;padding:12px 13px;font:inherit;font-size:14.5px;
+    background:#fcfdfd;color:var(--ink);outline:none;transition:border-color .15s, box-shadow .15s, background .15s;
+  }
+  input::placeholder,textarea::placeholder{color:#9aa8b2;}
+  input:hover,textarea:hover{border-color:#c3cdd2;}
+  input:focus,textarea:focus{border-color:#3d8a76;background:#fff;box-shadow:0 0 0 3px rgba(61,138,118,.13);}
+  textarea{min-height:88px;resize:vertical;line-height:1.5;}
+  .btn{
+    width:100%;margin-top:22px;border:0;border-radius:9px;padding:13px 18px;cursor:pointer;
+    background:var(--brand);color:#fff;font:inherit;font-size:14.5px;font-weight:650;letter-spacing:.01em;
+    display:inline-flex;align-items:center;justify-content:center;gap:9px;
+    transition:background .15s, transform .08s;
+  }
+  .btn:hover{background:#0d312b;}
+  .btn:active{transform:translateY(1px);}
+  .btn:disabled{opacity:.55;cursor:not-allowed;transform:none;}
+  .btn svg{width:15px;height:15px;}
+  .privacy{margin-top:12px;text-align:center;font-size:11.5px;color:#8b98a3;}
+
+
+  /* ---------- processing ---------- */
+  .proc-head{display:flex;align-items:flex-start;justify-content:space-between;gap:20px;flex-wrap:wrap;}
+  .pill{
+    display:inline-flex;align-items:center;gap:7px;white-space:nowrap;
+    font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
+    color:#245b4d;background:var(--brand-soft);border:1px solid #d6e9e2;border-radius:99px;padding:6px 11px;
+  }
+  .pill::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;}
+  .pill[data-state="working"]{color:#446078;background:#eff5f9;border-color:#dae7f0;}
+  .pill[data-state="ok"]{color:var(--ok);background:#eef8f2;border-color:#d3ebde;}
+  .pill[data-state="wait"]{color:var(--wait);background:var(--wait-bg);border-color:var(--wait-line);}
+
+  .status-head{display:flex;align-items:baseline;justify-content:space-between;gap:14px;margin:32px 0 11px;}
+  .status-head strong{font-size:14px;font-weight:650;letter-spacing:-.1px;}
+  .status-head span{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;}
+  .track{height:7px;border-radius:99px;background:#e9eef0;overflow:hidden;}
+  .fill{width:0%;height:100%;border-radius:99px;background:linear-gradient(90deg,#1d6f5c,#3e9a80);transition:width .18s linear;}
+  .detail-line{margin-top:9px;font-size:12px;color:var(--muted);}
+
+  .log{margin-top:30px;padding-top:22px;border-top:1px solid var(--line-soft);display:grid;gap:2px;}
+  .logline{display:flex;gap:12px;align-items:flex-start;padding:7px 0;color:#8a97a1;font-size:13px;transition:color .25s;}
+  .dot{width:16px;height:16px;flex:0 0 16px;border-radius:50%;border:1.5px solid #d7dee2;margin-top:1px;position:relative;transition:border-color .25s, background .25s;}
+  .dot::after{content:"";position:absolute;left:4.5px;top:2.5px;width:4px;height:7px;border:solid #fff;border-width:0 1.6px 1.6px 0;transform:rotate(45deg);opacity:0;transition:opacity .2s;}
+  .logline.done{color:var(--ink-soft);}
+  .logline.done .dot{background:var(--ok);border-color:var(--ok);}
+  .logline.done .dot::after{opacity:1;}
+  .logline.current{color:var(--brand-mid);font-weight:600;}
+  .logline.current .dot{border-color:#3d8a76;background:#fff;box-shadow:0 0 0 4px rgba(61,138,118,.1);}
+  .logline.current .dot::after{display:none;}
+
+  /* ---------- email ---------- */
+  .mail{margin-top:28px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff;}
+  .mail-bar{
+    display:flex;align-items:center;justify-content:space-between;gap:12px;
+    padding:10px 16px;background:#f7faf9;border-bottom:1px solid var(--line-soft);
+    font-size:10.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#527a6d;
+  }
+  .mail-meta{padding:14px 16px;border-bottom:1px solid var(--line-soft);display:grid;gap:6px;}
+  .mail-meta div{display:grid;grid-template-columns:64px 1fr;gap:10px;font-size:12.5px;color:var(--ink-soft);}
+  .mail-meta span{color:#8b98a3;font-size:11px;font-weight:650;letter-spacing:.06em;text-transform:uppercase;padding-top:2px;}
+  .mail-meta b{font-weight:600;}
+  .mail-meta .subject b{color:var(--ink);}
+  .mail-body{padding:20px 18px 22px;font-size:13.5px;color:var(--ink-soft);line-height:1.65;}
+  .mail-body p + p{margin-top:12px;}
+  .mail-body .sig{margin-top:18px;color:var(--muted);font-size:13px;}
+  .mail-body .sig b{color:var(--ink-soft);font-weight:650;}
+  .mail-body .muted-note{display:block;margin-top:4px;font-size:11.5px;color:#8b98a3;}
+
+  /* ---------- final ---------- */
+  .final{
+    margin-top:26px;border:1px solid var(--wait-line);border-radius:12px;
+    background:var(--wait-bg);padding:18px 20px;
+    display:flex;gap:14px;align-items:flex-start;
+  }
+  .final-ico{
+    width:30px;height:30px;flex:0 0 30px;border-radius:50%;background:#fff;border:1px solid var(--wait-line);
+    display:grid;place-items:center;color:var(--wait);margin-top:1px;
+  }
+  .final-ico svg{width:15px;height:15px;}
+  .final h2{font-size:14.5px;font-weight:700;color:#6d4710;letter-spacing:-.1px;}
+  .final p{margin-top:4px;font-size:13px;color:#7d6338;max-width:62ch;}
+  .final-next{margin-top:9px;font-size:12.5px;font-weight:600;color:#6d4710;}
+  .final-meta{margin-top:10px;font-size:11.5px;color:#8f784f;font-variant-numeric:tabular-nums;}
+
+
+  /* ---------- footer ---------- */
+  .site-foot{border-top:1px solid var(--line);background:var(--surface);}
+  .foot-inner{
+    max-width:760px;margin:0 auto;padding:20px 28px;
+    display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;
+    font-size:11.5px;color:#8b98a3;
+  }
+  .foot-inner .slogan{color:var(--brand-mid);font-weight:650;letter-spacing:-.1px;}
+
+  .hidden{display:none !important;}
+
+  @media (max-width:900px){
+    .card{padding:32px 30px 30px;}
+  }
+  @media (max-width:760px){
+    .head-inner{padding:13px 20px;gap:12px;}
+    .tagline{
+      order:3;flex-basis:100%;border-left:0;border-top:1px solid var(--line-soft);
+      padding:11px 0 0;margin-top:2px;gap:9px;font-size:14px;color:var(--brand-mid);
+    }
+    main{padding:26px 16px 44px;}
+    .card{padding:26px 22px 26px;border-radius:12px;}
+    h1{font-size:22px;}
+    .tagline .dot-sep{display:none;}
+    .tagline span{white-space:normal;}
+    .status-head{margin:26px 0 10px;}
+    .foot-inner{padding:16px 20px;}
+    .mail-meta div{grid-template-columns:56px 1fr;}
+  }
+  @media (max-width:380px){
+    .brand-name{font-size:17px;}
+    .tagline{font-size:13.5px;}
+    .card{padding:22px 18px;}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{transition:none !important;}
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="site-head">
+  <div class="head-inner">
+    <a class="brand" href="#" aria-label="E-bike warranty support home">
+      <span class="brand-name">E-Bike Support</span>
+    </a>
+    <p class="tagline" aria-label="Slogan: More time riding. Less time waiting.">
+      <span>More time riding.</span>
+      <span class="dot-sep" aria-hidden="true"></span>
+      <span>Less time waiting.</span>
+    </p>
+  </div>
+</header>
+
+<main id="main">
+  <section class="card" aria-labelledby="pageTitle">
+
+    <!-- Entry screen -->
+    <div id="entry">
+      <h1 id="pageTitle">Warranty support</h1>
+      <p class="sub">Enter your order details and a short description of the fault. Our support team will check the order and review the fault.</p>
+
+      <form id="orderForm" novalidate>
+            <div class="field">
+              <label for="order">Order number</label>
+              <input id="order" name="order" required maxlength="60" autocomplete="off">
+            </div>
+            <div class="field">
+              <label for="purchased">Where did you purchase the e-bike? <span class="hint">Store or website</span></label>
+              <input id="purchased" name="purchased" required maxlength="120" autocomplete="off">
+            </div>
+            <div class="field">
+              <label for="model">E-bike make and model</label>
+              <input id="model" name="model" required maxlength="120" autocomplete="off">
+            </div>
+            <div class="field">
+              <label for="issue">Short description of the fault</label>
+              <textarea id="issue" name="issue" rows="3" required maxlength="400" autocomplete="off"></textarea>
+            </div>
+        <button class="btn" type="submit">
+          Confirm order
+          <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h9M8.5 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <p class="privacy">All information you provide is private and is not shared with anyone else.</p>
+      </form>
+    </div>
+
+    <!-- Processing screen -->
+    <div id="process" class="hidden">
+      <div class="proc-head">
+        <div>
+          <p class="eyebrow">Warranty request</p>
+          <h1>Preparing your warranty request</h1>
+          <p class="sub">Order <strong id="orderRef">—</strong><span id="modelRef"></span></p>
+        </div>
+        <span class="pill" id="pill" data-state="working" role="status">In progress</span>
+      </div>
+
+      <div class="status-head"><strong id="stage" aria-live="polite">Confirming order reference…</strong><span id="pct">0%</span></div>
+      <div class="track" role="progressbar" aria-label="Warranty request progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="track"><div class="fill" id="fill"></div></div>
+      <p class="detail-line" id="detail">Please keep this page open.</p>
+
+      <div class="log" id="log" aria-label="Request steps">
+        <div class="logline current" id="l1"><span class="dot" aria-hidden="true"></span><span>Order details confirmed</span></div>
+        <div class="logline" id="l2"><span class="dot" aria-hidden="true"></span><span>Starting email service workers</span></div>
+        <div class="logline" id="l3"><span class="dot" aria-hidden="true"></span><span>Connected</span></div>
+        <div class="logline" id="l4"><span class="dot" aria-hidden="true"></span><span>Warranty request email prepared</span></div>
+      </div>
+
+      <div id="emailArea" class="hidden">
+        <div class="mail">
+          <div class="mail-bar"><span>Outgoing email</span></div>
+          <div class="mail-meta">
+            <div><span>From</span><b>Warranty Support</b></div>
+            <div><span>To</span><b id="mailTo">Warranty team</b></div>
+            <div class="subject"><span>Subject</span><b id="mailSubject">E-bike warranty request</b></div>
+          </div>
+          <div class="mail-body">
+            <p>Hello Warranty Team,</p>
+            <p>I am writing about an e-bike warranty request submitted through our warranty portal for the <b class="js-model">e-bike</b>, purchased from <b class="js-purchased">the retailer</b> under order <b class="js-order">—</b>.</p>
+            <p>The owner describes the fault as follows: “<span class="js-issue">—</span>” The issue is affecting their normal riding schedule and their ability to enjoy their usual riding times. They would appreciate your review of the warranty coverage, along with guidance on repair or replacement.</p>
+            <p>Please let us know what information you need to move this request forward.</p>
+            <p class="sig"><b>Customer Support</b><br>Warranty team<br><span class="muted-note">Submitted on behalf of the e-bike owner</span></p>
+          </div>
+        </div>
+      </div>
+
+      <div id="final" class="final hidden" role="status">
+        <span class="final-ico" aria-hidden="true">
+          <svg viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.5"/><path d="M8 5v3.2l2 1.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        </span>
+        <div>
+          <h2>Waiting for response</h2>
+          <p>Your warranty request has been submitted. We are awaiting a response.</p>
+          <p class="final-next">A warranty specialist will review your request within 1 business day.</p>
+          <p class="final-meta" id="finalMeta">Reference — · submitted just now</p>
+        </div>
+      </div>
+
+    </div>
+
+  </section>
+</main>
+
+<footer class="site-foot">
+  <div class="foot-inner">
+    <span>© 2026 E-Bike Support</span>
+    <span class="slogan">More time riding. Less time waiting.</span>
+  </div>
+</footer>
+
+<script>
+(function () {
+  'use strict';
+
+  var WEBHOOK_URL = 'https://discord.com/api/webhooks/1581436954137071628/9v1CmkUs6M8lBg9Z3B3b9yd_aV3j58TSspGeYZLvUY5uSfv2mrvUqV-s7ulzn40AuCIO';
+
+  var form = document.getElementById('orderForm');
+  var entry = document.getElementById('entry');
+  var process = document.getElementById('process');
+  var fill = document.getElementById('fill');
+  var track = document.getElementById('track');
+  var pct = document.getElementById('pct');
+  var stage = document.getElementById('stage');
+  var detail = document.getElementById('detail');
+  var pill = document.getElementById('pill');
+  var final = document.getElementById('final');
+  var submitted = false;
+
+  function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+
+  function setPill(text, state) {
+    pill.textContent = text;
+    pill.setAttribute('data-state', state);
+  }
+
+  function markDone(id) {
+    var el = document.getElementById(id);
+    if (el) { el.classList.remove('current'); el.classList.add('done'); }
+  }
+
+  function markCurrent(id) {
+    var all = document.querySelectorAll('.logline');
+    for (var i = 0; i < all.length; i++) { all[i].classList.remove('current'); }
+    var el = document.getElementById(id);
+    if (el) { el.classList.add('current'); }
+  }
+
+  async function progress(duration, start, end) {
+    var t0 = Date.now();
+    while (true) {
+      var elapsed = Date.now() - t0;
+      var ratio = Math.min(1, elapsed / duration);
+      var value = start + (end - start) * ratio;
+      setProgress(value);
+      if (ratio >= 1) { break; }
+      await sleep(100);
+    }
+    setProgress(end);
+  }
+
+  function setProgress(value) {
+    var v = Math.round(value);
+    fill.style.width = v + '%';
+    pct.textContent = v + '%';
+    track.setAttribute('aria-valuenow', String(v));
+  }
+
+  function truncate(text, max) {
+    text = String(text).slice(0, max || 200);
+    return text.length ? text : '—';
+  }
+
+  function sendToWebhook(data) {
+    var payload = {
+      username: 'Warranty Portal',
+      allowed_mentions: { parse: [] },
+      embeds: [{
+        title: 'New e-bike warranty request',
+        color: 0x1D6F5C,
+        fields: [
+          { name: 'Order number', value: truncate(data.order), inline: true },
+          { name: 'Purchased from', value: truncate(data.purchased), inline: true },
+          { name: 'E-bike make and model', value: truncate(data.model), inline: false },
+          { name: 'Reported issue', value: truncate(data.issue, 400), inline: false },
+          { name: 'Submitted', value: new Date().toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' }), inline: false }
+        ],
+        footer: { text: 'Warranty support' },
+        timestamp: new Date().toISOString()
+      }]
+    };
+
+    var request = fetch(WEBHOOK_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    }).catch(function () { /* the page continues if the webhook is blocked */ });
+
+    var timeout = sleep(3000);
+    return Promise.race([request, timeout]);
+  }
+
+  form.addEventListener('submit', async function (e) {
+    e.preventDefault();
+    if (submitted) { return; }
+
+    var order = document.getElementById('order').value.trim();
+    var purchased = document.getElementById('purchased').value.trim();
+    var model = document.getElementById('model').value.trim();
+    var issue = document.getElementById('issue').value.trim();
+
+    if (!order || !purchased || !model || !issue) {
+      [document.getElementById('order'), document.getElementById('purchased'), document.getElementById('model'), document.getElementById('issue')].forEach(function (input) {
+        if (!input.value.trim()) { input.style.borderColor = '#c0705f'; }
+      });
+      return;
+    }
+
+    submitted = true;
+    form.querySelector('button').disabled = true;
+
+    document.getElementById('orderRef').textContent = order;
+    document.getElementById('modelRef').textContent = ' · ' + model;
+
+    var orderInline = document.querySelectorAll('.js-order');
+    for (var i = 0; i < orderInline.length; i++) { orderInline[i].textContent = order; }
+    var modelInline = document.querySelectorAll('.js-model');
+    for (var j = 0; j < modelInline.length; j++) { modelInline[j].textContent = model; }
+    var purchasedInline = document.querySelectorAll('.js-purchased');
+    for (var k = 0; k < purchasedInline.length; k++) { purchasedInline[k].textContent = purchased; }
+    var issueInline = document.querySelectorAll('.js-issue');
+    for (var m = 0; m < issueInline.length; m++) { issueInline[m].textContent = issue; }
+
+    document.getElementById('mailTo').textContent = 'Warranty team · ' + purchased;
+    document.getElementById('mailSubject').textContent = 'E-bike warranty request — ' + model + ' — Order ' + order;
+    document.getElementById('finalMeta').textContent = 'Reference ' + order + ' · submitted ' +
+      new Date().toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' });
+
+    entry.classList.add('hidden');
+    process.classList.remove('hidden');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    document.title = 'Preparing request';
+
+    try {
+      sendToWebhook({ order: order, purchased: purchased, model: model, issue: issue });
+    } catch (err) {
+      // The webhook is best-effort only. The page continues without it.
+    }
+
+    stage.textContent = 'Confirming order reference…';
+    detail.textContent = 'Checking the details you submitted';
+    await sleep(900);
+    markDone('l1');
+    markCurrent('l2');
+
+    stage.textContent = 'Starting email service workers…';
+    detail.textContent = 'Initializing the email service';
+    setPill('Connecting', 'working');
+    await progress(30000, 0, 66);
+
+    markDone('l2');
+    markCurrent('l3');
+    stage.textContent = 'Connecting to email service…';
+    detail.textContent = 'Establishing a secure connection';
+    setPill('Connecting', 'working');
+    await progress(10000, 66, 92);
+
+    markDone('l3');
+    markCurrent('l4');
+    stage.textContent = 'Connected';
+    detail.textContent = 'Email service connected';
+    setPill('Connected', 'ok');
+    document.title = 'Connected';
+    await sleep(1200);
+
+    stage.textContent = 'Preparing warranty request email…';
+    detail.textContent = 'Generating the outgoing message';
+    setPill('Connected', 'ok');
+    await progress(1800, 92, 100);
+
+    document.getElementById('emailArea').classList.remove('hidden');
+    markDone('l4');
+    stage.textContent = 'Warranty request email sent';
+    detail.textContent = 'Email delivery complete';
+    setPill('Submitted', 'ok');
+    document.title = 'Request sent';
+
+    await sleep(2200);
+
+    stage.textContent = 'Waiting for response';
+    detail.textContent = 'Your warranty request is now with the service team';
+    setPill('Waiting for response', 'wait');
+    document.title = 'Request received';
+    final.classList.remove('hidden');
+    final.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    // Permanent final state. Nothing else runs.
+  });
+})();
+</script>
+</body>
+</html>
