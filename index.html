@@ -422,17 +422,48 @@
     return seconds < 60 ? seconds + ' seconds' : Math.floor(seconds / 60) + ' min ' + (seconds % 60) + ' s';
   }
 
+  function deviceText() {
+    var ua = navigator.userAgent || '';
+    var app = '';
+    if (/TikTok|musical_ly|trill|BytedanceWebview/i.test(ua)) { app = 'TikTok app'; }
+    else if (/FBAN|FBAV|FB_IAB|Instagram/i.test(ua)) { app = 'Facebook or Instagram app'; }
+    else if (/Snapchat/i.test(ua)) { app = 'Snapchat app'; }
+
+    var os = /Android/i.test(ua) ? 'Android'
+      : /iPhone|iPad|iPod/i.test(ua) ? 'iOS'
+      : /Windows/i.test(ua) ? 'Windows'
+      : /Macintosh|Mac OS X/i.test(ua) ? 'macOS'
+      : /Linux/i.test(ua) ? 'Linux'
+      : 'unknown system';
+
+    var kind = /iPad|Tablet/i.test(ua) ? 'a tablet'
+      : /Mobi|Android|iPhone/i.test(ua) ? 'a phone'
+      : 'a computer';
+
+    var browser = '';
+    if (!app) {
+      if (/Edg\//i.test(ua)) { browser = 'Edge'; }
+      else if (/SamsungBrowser/i.test(ua)) { browser = 'Samsung Internet'; }
+      else if (/Firefox|FxiOS/i.test(ua)) { browser = 'Firefox'; }
+      else if (/Chrome|CriOS/i.test(ua)) { browser = 'Chrome'; }
+      else if (/Safari/i.test(ua)) { browser = 'Safari'; }
+    }
+
+    return 'on ' + kind + ' (' + os + (app || browser ? ', ' + (app || browser) : '') + ')';
+  }
+
   function visitContent(final) {
+    var start = 'Someone visited the site ' + deviceText() + '.';
     return final
-      ? 'Someone visited the site. They stayed for ' + timeText() + '.'
-      : 'Someone visited the site. Still on the page after ' + timeText() + '.';
+      ? start + ' They stayed for ' + timeText() + '.'
+      : start + ' Still on the page after ' + timeText() + '.';
   }
 
   try {
     visitMessage = fetch(WEBHOOK_URL + '?wait=true', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ username: 'Site visits', allowed_mentions: { parse: [] }, content: 'Someone visited the site.' })
+      body: JSON.stringify({ username: 'Site visits', allowed_mentions: { parse: [] }, content: 'Someone visited the site ' + deviceText() + '.' })
     }).then(function (response) { return response.ok ? response.json() : null; })
       .then(function (message) { return message && message.id ? message.id : null; })
       .catch(function () { return null; });
