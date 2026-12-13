@@ -421,26 +421,11 @@
 
     var seconds = Math.max(1, Math.round((Date.now() - visitStart) / 1000));
     var time = seconds < 60 ? seconds + ' seconds' : Math.floor(seconds / 60) + ' min ' + (seconds % 60) + ' s';
-    var ua = navigator.userAgent || 'unknown';
-    var device = /Mobi|Android|iPhone|iPad/i.test(ua) ? 'Phone or tablet' : 'Computer';
-    var referrer = document.referrer ? document.referrer.slice(0, 180) : 'Direct or unknown';
 
     var payload = {
       username: 'Site visits',
       allowed_mentions: { parse: [] },
-      embeds: [{
-        title: 'Site visit',
-        color: 0x3D8A76,
-        fields: [
-          { name: 'Time on site', value: time, inline: true },
-          { name: 'Device', value: device, inline: true },
-          { name: 'Page', value: (location.pathname + location.search).slice(0, 180), inline: false },
-          { name: 'Came from', value: referrer, inline: false },
-          { name: 'Browser', value: ua.slice(0, 180), inline: false }
-        ],
-        footer: { text: 'Visit log · no personal details' },
-        timestamp: new Date().toISOString()
-      }]
+      content: 'Someone visited the site. They stayed for ' + time + '.'
     };
 
     try {
